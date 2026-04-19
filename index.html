@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>VoiceScreen PD — Early Parkinson's Screening</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --coral: #F0997B;
+    --coral-dark: #D85A30;
+    --coral-light: #FAECE7;
+    --teal: #1D9E75;
+    --teal-light: #E1F5EE;
+    --teal-mid: #5DCAA5;
+    --amber: #EF9F27;
+    --amber-light: #FAEEDA;
+    --text: #2C2C2A;
+    --text-mid: #5F5E5A;
+    --text-light: #888780;
+    --bg: #FFFDF9;
+    --surface: #FFF8F2;
+    --border: #E8E3DC;
+    --radius: 16px;
+    --radius-sm: 10px;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* NAV */
+  nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.2rem 5%;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    background: rgba(255,253,249,0.92);
+    backdrop-filter: blur(10px);
+    z-index: 100;
+  }
+
+  .nav-logo {
+    font-family: 'Fraunces', serif;
+    font-size: 1.4rem;
+    color: var(--coral-dark);
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .nav-logo .dot {
+    width: 10px; height: 10px;
+    background: var(--teal);
+    border-radius: 50%;
+    display: inline-block;
+  }
+
+  .nav-links { display: flex; gap: 2rem; list-style: none; }
+  .nav-links a {
+    text-decoration: none;
+    color: var(--text-mid);
+    font-size: 0.9rem;
+    font-weight: 500;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--coral-dark); }
+
+  .nav-cta {
+    background: var(--coral-dark);
+    color: white !important;
+    padding: 0.5rem 1.2rem;
+    border-radius: 50px;
+    font-weight: 600 !important;
+    font-size: 0.85rem !important;
+    transition: background 0.2s !important;
+  }
+  .nav-cta:hover { background: #B8491F !important; color: white !important; }
+
+  /* HERO */
+  .hero {
+    min-height: 88vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 5rem 5% 4rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, #F5C4B380 0%, transparent 70%);
+    top: -100px; right: -100px;
+    border-radius: 50%;
+    z-index: 0;
+  }
+
+  .hero::after {
+    content: '';
+    position: absolute;
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, #9FE1CB60 0%, transparent 70%);
+    bottom: -50px; left: -50px;
+    border-radius: 50%;
+    z-index: 0;
+  }
+
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--teal-light);
+    color: var(--teal);
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 0.4rem 1rem;
+    border-radius: 50px;
+    margin-bottom: 1.5rem;
+    position: relative;
+    z-index: 1;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+  }
+
+  .hero-badge .pulse {
+    width: 7px; height: 7px;
+    background: var(--teal);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.8); }
+  }
+
+  .hero h1 {
+    font-family: 'Fraunces', serif;
+    font-size: clamp(2.8rem, 6vw, 5rem);
+    font-weight: 600;
+    line-height: 1.1;
+    color: var(--text);
+    max-width: 800px;
+    margin-bottom: 1.5rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  .hero h1 em {
+    font-style: italic;
+    color: var(--coral-dark);
+  }
+
+  .hero p {
+    font-size: 1.15rem;
+    color: var(--text-mid);
+    max-width: 560px;
+    margin-bottom: 2.5rem;
+    position: relative;
+    z-index: 1;
+    line-height: 1.7;
+  }
+
+  .hero-actions {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    justify-content: center;
+    position: relative;
+    z-index: 1;
+  }
+
+  .btn-primary {
+    background: var(--coral-dark);
+    color: white;
+    padding: 0.9rem 2rem;
+    border-radius: 50px;
+    font-size: 1rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background 0.2s, transform 0.1s;
+    border: none;
+    cursor: pointer;
+  }
+  .btn-primary:hover { background: #B8491F; transform: translateY(-1px); }
+
+  .btn-secondary {
+    background: transparent;
+    color: var(--text-mid);
+    padding: 0.9rem 2rem;
+    border-radius: 50px;
+    font-size: 1rem;
+    font-weight: 500;
+    text-decoration: none;
+    border: 1.5px solid var(--border);
+    transition: border-color 0.2s, color 0.2s;
+    cursor: pointer;
+  }
+  .btn-secondary:hover { border-color: var(--coral); color: var(--coral-dark); }
+
+  /* STATS BAR */
+  .stats-bar {
+    display: flex;
+    justify-content: center;
+    gap: 0;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+  }
+
+  .stat {
+    flex: 1;
+    max-width: 220px;
+    text-align: center;
+    padding: 2rem 1rem;
+    border-right: 1px solid var(--border);
+  }
+  .stat:last-child { border-right: none; }
+
+  .stat-num {
+    font-family: 'Fraunces', serif;
+    font-size: 2.2rem;
+    font-weight: 600;
+    color: var(--coral-dark);
+    display: block;
+  }
+
+  .stat-label {
+    font-size: 0.82rem;
+    color: var(--text-light);
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  /* HOW IT WORKS */
+  .section {
+    padding: 5rem 5%;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .section-tag {
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--teal);
+    margin-bottom: 0.8rem;
+  }
+
+  .section-title {
+    font-family: 'Fraunces', serif;
+    font-size: clamp(1.8rem, 3.5vw, 2.8rem);
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 1rem;
+    line-height: 1.2;
+  }
+
+  .section-sub {
+    font-size: 1.05rem;
+    color: var(--text-mid);
+    max-width: 540px;
+    margin-bottom: 3rem;
+  }
+
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .step-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.8rem;
+    position: relative;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .step-card:hover { transform: translateY(-3px); box-shadow: 0 8px 30px rgba(0,0,0,0.06); }
+
+  .step-num {
+    font-family: 'Fraunces', serif;
+    font-size: 2.5rem;
+    font-weight: 600;
+    color: var(--border);
+    line-height: 1;
+    margin-bottom: 1rem;
+  }
+
+  .step-icon {
+    width: 44px; height: 44px;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.3rem;
+    margin-bottom: 1rem;
+  }
+
+  .step-card h3 {
+    font-size: 1rem;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+    color: var(--text);
+  }
+
+  .step-card p {
+    font-size: 0.88rem;
+    color: var(--text-mid);
+    line-height: 1.6;
+  }
+
+  /* UPLOAD SECTION */
+  .upload-section {
+    background: linear-gradient(135deg, #FFF3EE 0%, #E8F8F3 100%);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    padding: 5rem 5%;
+  }
+
+  .upload-container {
+    max-width: 680px;
+    margin: 0 auto;
+  }
+
+  .upload-box {
+    background: white;
+    border: 2px dashed var(--coral);
+    border-radius: var(--radius);
+    padding: 3.5rem 2rem;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+    position: relative;
+  }
+
+  .upload-box:hover, .upload-box.dragover {
+    border-color: var(--coral-dark);
+    background: var(--coral-light);
+  }
+
+  .upload-box input[type="file"] {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+    width: 100%;
+    height: 100%;
+  }
+
+  .upload-icon {
+    width: 64px; height: 64px;
+    background: var(--coral-light);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 1.2rem;
+    font-size: 1.8rem;
+  }
+
+  .upload-box h3 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+    color: var(--text);
+  }
+
+  .upload-box p {
+    font-size: 0.88rem;
+    color: var(--text-light);
+  }
+
+  .upload-box .file-name {
+    margin-top: 1rem;
+    font-size: 0.9rem;
+    color: var(--teal);
+    font-weight: 500;
+  }
+
+  .analyze-btn {
+    width: 100%;
+    margin-top: 1.2rem;
+    padding: 1rem;
+    background: var(--coral-dark);
+    color: white;
+    border: none;
+    border-radius: var(--radius-sm);
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+    font-family: 'DM Sans', sans-serif;
+    display: none;
+  }
+  .analyze-btn:hover { background: #B8491F; }
+  .analyze-btn.visible { display: block; }
+  .analyze-btn:disabled { background: var(--text-light); cursor: not-allowed; }
+
+  /* RESULT CARD */
+  .result-card {
+    margin-top: 1.5rem;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 2rem;
+    display: none;
+    animation: fadeUp 0.4s ease;
+  }
+
+  .result-card.visible { display: block; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .result-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-light);
+    margin-bottom: 0.5rem;
+  }
+
+  .result-prediction {
+    font-family: 'Fraunces', serif;
+    font-size: 2rem;
+    font-weight: 600;
+    margin-bottom: 0.3rem;
+  }
+
+  .result-prediction.healthy { color: var(--teal); }
+  .result-prediction.pd { color: var(--amber); }
+  .result-prediction.eopd { color: var(--coral-dark); }
+
+  .result-confidence {
+    font-size: 0.9rem;
+    color: var(--text-mid);
+    margin-bottom: 1.5rem;
+  }
+
+  .prob-bars { display: flex; flex-direction: column; gap: 0.8rem; margin-bottom: 1.5rem; }
+
+  .prob-row { display: flex; align-items: center; gap: 10px; }
+  .prob-name { font-size: 0.82rem; color: var(--text-mid); width: 180px; flex-shrink: 0; }
+  .prob-bar-bg { flex: 1; height: 8px; background: var(--surface); border-radius: 50px; overflow: hidden; }
+  .prob-bar-fill { height: 100%; border-radius: 50px; transition: width 0.8s ease; }
+  .prob-val { font-size: 0.82rem; font-weight: 600; color: var(--text); width: 40px; text-align: right; }
+
+  .fill-healthy { background: var(--teal-mid); }
+  .fill-pd { background: var(--amber); }
+  .fill-eopd { background: var(--coral); }
+
+  .disclaimer-box {
+    background: var(--amber-light);
+    border: 1px solid #FAC775;
+    border-radius: var(--radius-sm);
+    padding: 1rem 1.2rem;
+    font-size: 0.82rem;
+    color: #633806;
+    line-height: 1.6;
+  }
+
+  .disclaimer-box strong { font-weight: 600; }
+
+  /* SCIENCE SECTION */
+  .science-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1.2rem;
+  }
+
+  .biomarker-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+  }
+
+  .biomarker-card h4 {
+    font-size: 1rem;
+    font-weight: 600;
+    margin-bottom: 0.4rem;
+    color: var(--text);
+  }
+
+  .biomarker-card p {
+    font-size: 0.85rem;
+    color: var(--text-mid);
+    line-height: 1.6;
+  }
+
+  .biomarker-tag {
+    display: inline-block;
+    background: var(--coral-light);
+    color: var(--coral-dark);
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 50px;
+    margin-bottom: 0.6rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  /* FOOTER */
+  footer {
+    background: var(--text);
+    color: #B4B2A9;
+    padding: 3rem 5%;
+    text-align: center;
+  }
+
+  footer .footer-logo {
+    font-family: 'Fraunces', serif;
+    font-size: 1.4rem;
+    color: white;
+    margin-bottom: 0.8rem;
+  }
+
+  footer p { font-size: 0.85rem; line-height: 1.8; max-width: 500px; margin: 0 auto 1rem; }
+
+  footer a { color: var(--coral); text-decoration: none; }
+  footer a:hover { text-decoration: underline; }
+
+  .footer-links { display: flex; justify-content: center; gap: 1.5rem; margin-top: 1rem; }
+  .footer-links a { font-size: 0.82rem; }
+
+  /* LOADING SPINNER */
+  .spinner {
+    display: inline-block;
+    width: 18px; height: 18px;
+    border: 2px solid rgba(255,255,255,0.4);
+    border-top-color: white;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    vertical-align: middle;
+    margin-right: 8px;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ERROR */
+  .error-box {
+    margin-top: 1rem;
+    background: #FCEBEB;
+    border: 1px solid #F7C1C1;
+    border-radius: var(--radius-sm);
+    padding: 1rem 1.2rem;
+    font-size: 0.88rem;
+    color: #501313;
+    display: none;
+  }
+  .error-box.visible { display: block; }
+
+  @media (max-width: 640px) {
+    .stats-bar { flex-wrap: wrap; }
+    .stat { border-right: none; border-bottom: 1px solid var(--border); max-width: 100%; }
+    .nav-links { display: none; }
+    .hero h1 { font-size: 2.4rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">
+    <span class="dot"></span> VoiceScreen PD
+  </a>
+  <ul class="nav-links">
+    <li><a href="#how-it-works">How it works</a></li>
+    <li><a href="#science">The science</a></li>
+    <li><a href="#screen">Try it</a></li>
+    <li><a href="https://github.com/akhilram163/PD---Backend" target="_blank">Research</a></li>
+    <li><a href="#screen" class="nav-cta">Screen now</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-badge">
+    <span class="pulse"></span>
+    94.7% cross-validated accuracy
+  </div>
+  <h1>Early Parkinson's screening,<br /><em>starting with your voice.</em></h1>
+  <p>Upload a short voice recording and our AI — trained on thousands of speech samples — analyzes acoustic biomarkers linked to early-stage Parkinson's Disease.</p>
+  <div class="hero-actions">
+    <a href="#screen" class="btn-primary">Try voice screening</a>
+    <a href="#science" class="btn-secondary">See the science</a>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats-bar">
+  <div class="stat">
+    <span class="stat-num">94.7%</span>
+    <span class="stat-label">CV Accuracy</span>
+  </div>
+  <div class="stat">
+    <span class="stat-num">6,070</span>
+    <span class="stat-label">Training samples</span>
+  </div>
+  <div class="stat">
+    <span class="stat-num">14</span>
+    <span class="stat-label">Voice biomarkers</span>
+  </div>
+  <div class="stat">
+    <span class="stat-num">3</span>
+    <span class="stat-label">Classifications</span>
+  </div>
+</div>
+
+<!-- HOW IT WORKS -->
+<section class="section" id="how-it-works">
+  <div class="section-tag">How it works</div>
+  <h2 class="section-title">From voice to result<br />in seconds</h2>
+  <p class="section-sub">No wearables. No blood tests. Just your voice — analyzed by a machine learning model trained on real Parkinson's speech data.</p>
+  <div class="steps">
+    <div class="step-card">
+      <div class="step-num">01</div>
+      <div class="step-icon" style="background: var(--coral-light);">🎙️</div>
+      <h3>Record your voice</h3>
+      <p>Say a sustained "aaah" sound for 3–5 seconds into your phone or computer microphone and save it as a .wav file.</p>
+    </div>
+    <div class="step-card">
+      <div class="step-num">02</div>
+      <div class="step-icon" style="background: var(--teal-light);">📤</div>
+      <h3>Upload the file</h3>
+      <p>Drop your .wav recording into the screening tool below. Your file is processed securely and deleted immediately after.</p>
+    </div>
+    <div class="step-card">
+      <div class="step-num">03</div>
+      <div class="step-icon" style="background: var(--amber-light);">🔬</div>
+      <h3>AI analyzes biomarkers</h3>
+      <p>Our model measures 14 acoustic features — including jitter, shimmer, and HNR — known to correlate with neurological changes.</p>
+    </div>
+    <div class="step-card">
+      <div class="step-num">04</div>
+      <div class="step-icon" style="background: #EAF3DE;">📊</div>
+      <h3>Get your result</h3>
+      <p>Receive a classification — Healthy, Parkinson's Disease, or Early-Onset PD — with confidence scores for each category.</p>
+    </div>
+  </div>
+</section>
+
+<!-- UPLOAD / SCREEN -->
+<section class="upload-section" id="screen">
+  <div class="upload-container">
+    <div class="section-tag" style="text-align:center;">Voice screening</div>
+    <h2 class="section-title" style="text-align:center; margin-bottom:0.5rem;">Upload your recording</h2>
+    <p style="text-align:center; color:var(--text-mid); margin-bottom:2rem; font-size:0.95rem;">Accepts .wav files only. Record yourself saying "aaah" for 3–5 seconds.</p>
+
+    <div class="upload-box" id="dropZone">
+      <input type="file" id="fileInput" accept=".wav" />
+      <div class="upload-icon">🎤</div>
+      <h3>Drop your .wav file here</h3>
+      <p>or click to browse your files</p>
+      <div class="file-name" id="fileName"></div>
+    </div>
+
+    <button class="analyze-btn" id="analyzeBtn" onclick="analyze()">
+      Analyze my voice
+    </button>
+
+    <div class="error-box" id="errorBox"></div>
+
+    <div class="result-card" id="resultCard">
+      <div class="result-label">Screening result</div>
+      <div class="result-prediction" id="resultPrediction"></div>
+      <div class="result-confidence" id="resultConfidence"></div>
+
+      <div class="prob-bars" id="probBars"></div>
+
+      <div class="disclaimer-box">
+        <strong>Important:</strong> This is a research-grade screening tool only — not a medical diagnosis. Results should be discussed with a licensed neurologist. Early screening is a starting point, not a conclusion.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SCIENCE -->
+<section class="section" id="science">
+  <div class="section-tag">The science</div>
+  <h2 class="section-title">What we measure<br />in your voice</h2>
+  <p class="section-sub">Parkinson's affects the muscles controlling speech. These acoustic changes appear in voice recordings before many other symptoms become visible.</p>
+  <div class="science-grid">
+    <div class="biomarker-card">
+      <div class="biomarker-tag">Frequency</div>
+      <h4>Jitter</h4>
+      <p>Measures cycle-to-cycle variation in vocal pitch. Higher jitter indicates instability in laryngeal muscle control — a known early marker of neurodegeneration.</p>
+    </div>
+    <div class="biomarker-card">
+      <div class="biomarker-tag">Amplitude</div>
+      <h4>Shimmer</h4>
+      <p>Captures cycle-to-cycle amplitude variation. Increased shimmer reflects weakening of the vocal folds, common in Parkinson's patients.</p>
+    </div>
+    <div class="biomarker-card">
+      <div class="biomarker-tag">Noise</div>
+      <h4>HNR</h4>
+      <p>Harmonics-to-Noise Ratio measures the proportion of regular to turbulent airflow. Lower HNR indicates breathiness associated with motor dysfunction.</p>
+    </div>
+    <div class="biomarker-card">
+      <div class="biomarker-tag">Nonlinear</div>
+      <h4>DFA & RPDE</h4>
+      <p>Detrended Fluctuation Analysis and Recurrence Period Density Entropy capture nonlinear signal complexity — subtle chaos patterns in voice that indicate neural irregularity.</p>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">VoiceScreen PD</div>
+  <p>A research project by <strong style="color:white;">Akhil Medikonda</strong>, Dublin Jerome High School. Trained on the UCI Parkinson's Dataset and Parkinson's Telemonitoring Dataset.</p>
+  <p>This tool is for informational and research purposes only. It is not a substitute for professional medical advice, diagnosis, or treatment.</p>
+  <div class="footer-links">
+    <a href="https://github.com/akhilram163/PD---Backend" target="_blank">GitHub</a>
+    <a href="#screen">Try screening</a>
+    <a href="#science">Science</a>
+    <a href="#how-it-works">How it works</a>
+  </div>
+</footer>
+
+<script>
+  const API_URL = 'https://pd-api-rrek.onrender.com';
+
+  const fileInput = document.getElementById('fileInput');
+  const dropZone = document.getElementById('dropZone');
+  const fileName = document.getElementById('fileName');
+  const analyzeBtn = document.getElementById('analyzeBtn');
+  const resultCard = document.getElementById('resultCard');
+  const errorBox = document.getElementById('errorBox');
+
+  let selectedFile = null;
+
+  fileInput.addEventListener('change', () => {
+    if (fileInput.files[0]) handleFile(fileInput.files[0]);
+  });
+
+  dropZone.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    dropZone.classList.add('dragover');
+  });
+
+  dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+
+  dropZone.addEventListener('drop', (e) => {
+    e.preventDefault();
+    dropZone.classList.remove('dragover');
+    if (e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
+  });
+
+  function handleFile(file) {
+    if (!file.name.endsWith('.wav')) {
+      showError('Please upload a .wav file. Convert your recording to .wav format first.');
+      return;
+    }
+    selectedFile = file;
+    fileName.textContent = '✓ ' + file.name;
+    analyzeBtn.classList.add('visible');
+    resultCard.classList.remove('visible');
+    errorBox.classList.remove('visible');
+  }
+
+  async function analyze() {
+    if (!selectedFile) return;
+
+    analyzeBtn.disabled = true;
+    analyzeBtn.innerHTML = '<span class="spinner"></span> Analyzing...';
+    resultCard.classList.remove('visible');
+    errorBox.classList.remove('visible');
+
+    const formData = new FormData();
+    formData.append('file', selectedFile);
+
+    try {
+      const response = await fetch(`${API_URL}/predict`, {
+        method: 'POST',
+        body: formData,
+      });
+
+      if (!response.ok) {
+        const err = await response.json();
+        throw new Error(err.detail || 'Server error');
+      }
+
+      const data = await response.json();
+      showResult(data);
+    } catch (err) {
+      showError('Something went wrong: ' + err.message + '. Make sure the file is a valid .wav recording.');
+    } finally {
+      analyzeBtn.disabled = false;
+      analyzeBtn.innerHTML = 'Analyze my voice';
+    }
+  }
+
+  function showResult(data) {
+    const pred = data.prediction;
+    const conf = data.confidence;
+    const probs = data.probabilities;
+
+    const predEl = document.getElementById('resultPrediction');
+    predEl.textContent = pred;
+    predEl.className = 'result-prediction';
+    if (pred === 'Healthy') predEl.classList.add('healthy');
+    else if (pred.includes('Early')) predEl.classList.add('eopd');
+    else predEl.classList.add('pd');
+
+    document.getElementById('resultConfidence').textContent =
+      `Confidence: ${conf.toFixed(1)}%`;
+
+    const barsEl = document.getElementById('probBars');
+    barsEl.innerHTML = '';
+
+    const colorMap = {
+      'Healthy': 'fill-healthy',
+      "Parkinson's Disease": 'fill-pd',
+      'Early-Onset Parkinson\'s Disease': 'fill-eopd',
+    };
+
+    for (const [cls, pct] of Object.entries(probs)) {
+      const row = document.createElement('div');
+      row.className = 'prob-row';
+      row.innerHTML = `
+        <span class="prob-name">${cls}</span>
+        <div class="prob-bar-bg">
+          <div class="prob-bar-fill ${colorMap[cls] || 'fill-pd'}" style="width: ${pct}%"></div>
+        </div>
+        <span class="prob-val">${pct.toFixed(1)}%</span>
+      `;
+      barsEl.appendChild(row);
+    }
+
+    resultCard.classList.add('visible');
+    resultCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  function showError(msg) {
+    errorBox.textContent = msg;
+    errorBox.classList.add('visible');
+  }
+</script>
+</body>
+</html>
